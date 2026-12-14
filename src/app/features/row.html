@@ -1,0 +1,36 @@
+<div class="swipe" aria-hidden="true"><tt-icon name="minus" /><tt-icon name="plus" /></div>
+<div
+  class="line"
+  [style.transform]="drag() ? 'translateX(' + drag() + 'px)' : null"
+  (pointerdown)="begin($event)"
+  (pointermove)="move($event)"
+  (pointerup)="end()"
+  (pointercancel)="cancel()"
+  (contextmenu)="context($event)"
+>
+  <button class="face" aria-haspopup="dialog" (click)="select($event)">
+    <span class="visually-hidden">{{ t.options }} </span>{{ denomination() }}
+    @if (row().coin) {
+      <small>{{ row().value / row().coin! }} × {{ format(row().coin!, digits()) }}</small>
+    }
+  </button>
+  <span aria-hidden="true">×</span>
+  <tt-amount
+    class="quantity"
+    [label]="t.quantity + ' ' + label()"
+    [placeholder]="t.quantity"
+    [digits]="0"
+    [value]="count()"
+    (changed)="fromInput(0, $event)"
+  />
+  <span aria-hidden="true">=</span>
+  <tt-amount
+    class="total"
+    [label]="t.amount + ' ' + label()"
+    [placeholder]="t.rowTotal"
+    [digits]="digits()"
+    [step]="row().value"
+    [value]="count() * row().value"
+    (changed)="fromInput(1, $event / row().value)"
+  />
+</div>

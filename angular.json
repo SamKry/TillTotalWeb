@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false, "cache": { "enabled": false } },
+  "projects": {
+    "tilltotal": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "index": "src/index.html",
+            "tsConfig": "tsconfig.json",
+            "outputPath": "dist/tilltotal",
+            "styles": ["src/styles.scss"],
+            "assets": [{ "glob": "**/*", "input": "public" }],
+            "outputHashing": "all",
+            "optimization": { "scripts": true, "styles": true, "fonts": false }
+          },
+          "configurations": {
+            "pwa": { "serviceWorker": "ngsw-config.json", "define": { "PWA": "true" } },
+            "native": { "define": { "PWA": "false" }, "outputPath": "dist/native" },
+            "development": { "optimization": false, "sourceMap": true, "define": { "PWA": "false" } }
+          },
+          "defaultConfiguration": "pwa"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": { "buildTarget": "tilltotal:build:development" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+name: Test and release PWA
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+        description: Publish the tested build to GitHub Pages
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:pwa && npm run e2e
+      - name: Test the Pages project subdirectory
+        env:
+          BASE_HREF: /${{ github.event.repository.name }}/
+        run: npm run build:pwa -- --base-href "$BASE_HREF" && npm run e2e
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && inputs.publish
+        with:
+          path: dist/tilltotal/browser
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.publish
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TillTotal</string>
+    <string name="title_activity_main">TillTotal</string>
+    <string name="package_name">com.samkry.TillTotal</string>
+    <string name="custom_url_scheme">com.samkry.TillTotal</string>
+</resources>

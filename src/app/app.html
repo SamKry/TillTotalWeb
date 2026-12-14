@@ -1,0 +1,182 @@
+@let d = s.draft(); @let c = s.currency(); @let group = tab();
+<header [class.counting]="group !== 'summary'">
+  <div class="wrap top">
+    <h1>
+      <span class="brand"><img src="icons/192.png" alt="" />TillTotal</span>
+      @if (group !== 'summary') {
+        <span class="heading">{{ t[group] }}</span>
+      }
+    </h1>
+    @if (offline()) {
+      <span class="offline"><tt-icon name="check" />{{ t.offline }}</span>
+    }
+    @if (update()) {
+      <button class="update" [disabled]="s.saving() || s.failed()" (click)="refresh()">
+        {{ t.update }}
+      </button>
+    }
+    <label class="select"
+      ><span aria-hidden="true">{{
+        c.code === 'CHF' ? '🇨🇭' : c.code === 'USD' ? '🇺🇸' : c.code === 'EUR' ? '🇪🇺' : ''
+      }}</span
+      >{{ c.code }}<tt-icon name="down" />
+      <select
+        #picker
+        [attr.aria-label]="t.currency"
+        [disabled]="s.status() !== 'ready'"
+        (change)="pick(picker)"
+      >
+        @for (item of currencies; track item.code) {
+          <option [value]="item.code" [selected]="item.code === c.code">{{ item.code }}</option>
+        }
+      </select></label
+    >
+    <button
+      class="gear"
+      [attr.aria-label]="t.settings"
+      [disabled]="s.status() !== 'ready'"
+      (click)="open('settings')"
+    >
+      <tt-icon name="settings" />
+    </button>
+  </div>
+</header>
+@if (s.status() === 'loading') {
+  <p role="status">{{ t.loading }}</p>
+} @else if (s.status() === 'corrupt') {
+  <section class="wrap error" role="alert">
+    {{ t.damaged }} <button (click)="s.load()">{{ t.retry }}</button><button (click)="open('discard')">
+      {{ t.discard }}
+    </button>
+  </section>
+} @else {
+  @if (s.failed() || s.overflow()) {
+    <div class="wrap error" role="alert">
+      {{ s.overflow() ? t.overflow : t.unsaved }}
+      @if (s.failed()) {
+        <button (click)="s.retry()">{{ t.retry }}</button>
+      }
+    </div>
+  }
+  @for (epoch of [generation()]; track epoch) {
+    <main class="wrap" [class.show-summary]="group === 'summary'">
+      <section class="panel count">
+        <nav aria-label="Kassenbereiche">
+          @for (k of tabs(); track k) {
+            <button
+              [class.active]="group === k"
+              [class.mobile]="k === 'summary'"
+              [attr.aria-pressed]="group === k"
+              (click)="navigate(k)"
+            >
+              <tt-icon [name]="k" />{{ t[k] }}
+            </button>
+          }
+        </nav>
+        <div class="content">
+          <h2 class="section-title">{{ t[group] }}</h2>
+          @if (group === 'other') {
+            <div class="payments">
+              @for (amount of d.otherPayments; track $index) {
+                <div class="payment">
+                  <tt-amount
+                    [placeholder]="t.amount"
+                    [digits]="c.minorDigits"
+                    [label]="t.amount + ' ' + ($index + 1)"
+                    [value]="amount"
+                    (changed)="payment($index, $event)"
+                  />
+                  <button [attr.aria-label]="t.remove + ' ' + ($index + 1)" (click)="payment($index)">
+                    <tt-icon name="trash" />
+                  </button>
+                </div>
+              }
+              <button class="add" [attr.aria-label]="t.add" (click)="addPayment()">
+                <tt-icon name="plus" />
+              </button>
+            </div>
+          } @else if (group !== 'summary') {
+            @for (row of list(); track row.key) {
+              <tt-row
+                [row]="row"
+                [count]="d.quantities[row.key] || 0"
+                [digits]="c.minorDigits"
+                (quantity)="s.setQuantity(row.key, $event)"
+                (actions)="open('actions', row)"
+              />
+            }
+          }
+          <footer>
+            <span>{{ t.subtotal }} · {{ t[group] }}</span
+            ><strong>{{ c.code }} {{ format(subtotal(), c.minorDigits) }}</strong>
+          </footer>
+        </div>
+      </section>
+      <tt-summary [store]="s" (confirm)="open('reset')" (reset)="replace()" />
+    </main>
+  }
+}
+<dialog
+  #modal
+  aria-labelledby="dialog-title"
+  (cancel)="$event.preventDefault(); close()"
+  (click)="$event.target === modal ? close() : null"
+>
+  <div class="dialog-inner">
+    @if (mode() === 'settings') {
+      <h2 id="dialog-title">{{ t.settings }}</h2>
+      <label class="toggle"
+        >{{ t.keep
+        }}<input
+          type="checkbox"
+          role="switch"
+          [checked]="d.keepAwake"
+          (change)="s.edit({ keepAwake: !d.keepAwake })"
+      /></label>
+      @if (wakeFailed()) {
+        <p>{{ t.wakeFailed }}</p>
+      }
+      @if (offline()) {
+        <p>{{ t.offline }}</p>
+      }
+      <p>{{ t.savedHere }}</p>
+      @if (!native) {
+        <p>{{ t.install }}</p>
+      }
+      <button data-first (click)="close()">{{ t.close }}</button>
+    } @else if (mode() === 'actions') {
+      <h2 id="dialog-title">
+        {{ t[group] }} · {{ c.code }} {{ format(selected()!.value, c.minorDigits) }}
+      </h2>
+      <div class="buttons">
+        <button (click)="action(-1)" [disabled]="!d.quantities[selected()!.key]">−1</button>
+        <button (click)="action(1)">+1</button>
+      </div>
+      <button (click)="action(10)">{{ t.plusTen }}</button>
+      <button (click)="action(0)">{{ t.clear }}</button>
+      <button data-first (click)="close()">{{ t.cancel }}</button>
+    } @else {
+      <h2 id="dialog-title">
+        {{ mode() === 'switch' ? t.change(next()) : mode() === 'discard' ? t.discard : t.resetPrompt }}
+      </h2>
+      <p>
+        {{
+          mode() === 'switch'
+            ? t.warning(c.code, next())
+            : mode() === 'discard'
+              ? t.discardWarning
+              : t.resetText
+        }}
+      </p>
+      @if (switchError()) {
+        <p role="alert">{{ t.unsaved }}</p>
+      }
+      <div class="buttons">
+        <button data-first [disabled]="s.replacing()" (click)="close()">{{ t.cancel }}</button>
+        <button class="danger" [disabled]="s.replacing()" (click)="replace(mode())">
+          {{ switchError() ? t.retry : 'OK' }}
+        </button>
+      </div>
+    }
+  </div>
+</dialog>
