@@ -10,12 +10,12 @@ Use the **browser preview** for the quickest look at the current app. Use the **
 | --- | --- | --- |
 | [Local browser](#local-browser) | [Open the preview](http://127.0.0.1:4180/). At the time of the check, it served the current PWA at `/` with its service worker manifest. Ports 4200 and 4173 were idle. | Restart the preview after a reboot or if the link stops working. |
 | [Xcode on this Mac](#xcode-on-this-mac) | macOS 14.8.7, Xcode 15.3. The **TillTotal Preview** iOS 17.4 simulator was booted. Its installed app's `index.html` matched the latest native build byte for byte. | Refresh the separate preview workspace after edits. Physical device signing is unverified. |
-| [GitHub Pages](#github-pages) | The public repository has Pages disabled. The [14 December run](https://github.com/SamKry/TillTotalWeb/actions/runs/49280396090) passed seven unit tests, failed installing Chromium and skipped deployment. | Resolve the runner issue below and enable Pages. |
-| [Installed PWA](#install-and-update-the-pwa) | Local offline reload and update checks passed previously. Hosted installation on real devices is pending. | Publish to Pages or a [self-hosted site](#self-hosting), then install on a phone. |
+| [GitHub Pages](#github-pages) | [TillTotalWeb](https://samkry.github.io/TillTotalWeb/) uses the GitHub Actions publishing source. | Run the manual release workflow on `main` for each update. |
+| [Installed PWA](#install-and-update-the-pwa) | Local offline reload and update checks passed. Installation on real devices is pending. | Install from the hosted HTTPS URL and check offline launch. |
 | [Android and Google Play](#android-and-google-play) | Capacitor copied the web files. JDK 21 is installed. Gradle could not find the Android SDK. No signed bundle was verified. | Install Android Studio and SDK 36, build a debug APK, then prepare a signed bundle. |
 | [iOS distribution](#ios-release-build) | The main Swift Package Manager project fails on this Mac. The preview is a development workaround. | Use a compatible build Mac and verify the bundle ID before signing. |
 
-**Which revision is live?** Local and remote `main` pointed to `880d926`. The sticky header and removal of the Abrechnung banner were local edits when checked. A fresh clone or GitHub Actions run only includes committed and pushed changes. See [release checks](tasks/release-checks.md) for earlier test results and remaining device checks.
+**Which revision is live?** Check the last successful deployment in [GitHub Pages deployments](https://github.com/SamKry/TillTotalWeb/deployments/github-pages). Changes to `main` run checks automatically. Publication requires a manual release. See [release checks](tasks/release-checks.md) for earlier results and remaining device checks.
 
 ## Project setup
 
@@ -97,12 +97,12 @@ No output and exit status 0 mean the entry files match. If Xcode reports `CAPPlu
 
 ## GitHub Pages
 
-**Expected URL after publication** — [samkry.github.io/TillTotalWeb/](https://samkry.github.io/TillTotalWeb/). Confirm the actual URL in the deployment result. The public site will serve static app files. Till counts stay on each device.
+**Site URL** — [samkry.github.io/TillTotalWeb/](https://samkry.github.io/TillTotalWeb/). If the README appears, check that the source is GitHub Actions. Publishing the root of `main` serves repository documentation because the Angular build output is generated in CI.
 
-**Resolve the failed run first.** In [web.yml](.github/workflows/web.yml), `jobs.test.runs-on` uses `ubuntu-latest`. The [failed run](https://github.com/SamKry/TillTotalWeb/actions/runs/49280396090) selected Ubuntu 26.04 and Playwright 1.55.0 reported `Playwright does not support chromium on ubuntu26.04-x64`. The browser tests never started. The smallest proposed change is to set **only the test job** to `runs-on: ubuntu-24.04`. The installed Playwright version lists Chromium for that [GitHub runner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). This change still needs a successful hosted run. Another option is upgrading Playwright and its lockfile to a release supporting the runner.
+The [web workflow](.github/workflows/web.yml) pins the test job to `ubuntu-24.04`. The [earlier run](https://github.com/SamKry/TillTotalWeb/actions/runs/49280396090) failed because Playwright 1.55.0 lacked Chromium support for Ubuntu 26.04. Verify browser installation before changing the runner.
 
 1. With repository administration access, open [Settings → Pages](https://github.com/SamKry/TillTotalWeb/settings/pages). Under **Build and deployment**, set **Source** to **GitHub Actions**. Ensure Actions is enabled. See [GitHub's publishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-2. Commit and push the intended app revision and runner fix to a branch, then merge to `main`. Check [Test and release PWA](https://github.com/SamKry/TillTotalWeb/actions/workflows/web.yml). Pull requests and pushes to `main` run checks only. Confirm both browser paths pass.
+2. Commit and push the intended app revision to a branch, then merge to `main`. Check [Test and release PWA](https://github.com/SamKry/TillTotalWeb/actions/workflows/web.yml). Pull requests and pushes to `main` run checks only. Confirm both browser paths pass.
 3. In that workflow choose **Run workflow**, select **main**, check **Publish the tested build to GitHub Pages**, then run. Approve the `github-pages` environment if required.
 4. The workflow retests, uploads `dist/tilltotal/browser/` built for `/TillTotalWeb/`, and deploys it. Open the URL from the deploy job in a fresh browser profile. Confirm the app loads and follow the offline check below.
 

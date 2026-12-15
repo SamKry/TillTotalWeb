@@ -35,7 +35,7 @@ One Preferences record holds the latest valid inputs on this installation. A fai
 
 ## Hosting
 
-Resolve the [Playwright runner issue](DEPLOYMENT.md#github-pages) before publishing. For GitHub Pages select **Settings → Pages → GitHub Actions** in the repository. The [web workflow](.github/workflows/web.yml) tests both deployment paths. To publish, run **Test and release PWA** on main with **Publish the tested build to GitHub Pages** checked. Pushes alone do not publish. The intended path is `/TillTotalWeb/`.
+Open [TillTotal on GitHub Pages](https://samkry.github.io/TillTotalWeb/). For [Pages deployments](DEPLOYMENT.md#github-pages) select **Settings → Pages → GitHub Actions** in the repository. The [web workflow](.github/workflows/web.yml) tests both deployment paths. To publish, run **Test and release PWA** on main with **Publish the tested build to GitHub Pages** checked. Pushes alone do not publish. The intended path is `/TillTotalWeb/`.
 
 ```sh
 npm run build:pwa -- --base-href /TillTotalWeb/
