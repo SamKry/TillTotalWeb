@@ -17,6 +17,9 @@
   --placeholder: #707f83;
   --gutter: 16px;
   --bar: 50px;
+  --header-height: 78px;
+  --header-offset: calc(var(--header-height) + env(safe-area-inset-top));
+  scroll-padding-top: var(--header-offset);
   font:
     100% -apple-system,
     BlinkMacSystemFont,
@@ -67,7 +70,8 @@ dd,
 p {
   margin: 0;
 }
-body {
+tt-app {
+  display: block;
   min-height: 100dvh;
 }
 button,
@@ -97,7 +101,6 @@ h2,
 .top,
 .offline,
 .face,
-.brand,
 footer,
 .buttons {
   display: flex;
@@ -142,11 +145,10 @@ header {
   top: 0;
   z-index: 20;
   background: var(--card);
-
   padding-top: env(safe-area-inset-top);
 }
 .top {
-  height: 78px;
+  height: var(--header-height);
   gap: 16px;
 }
 h1 {
@@ -155,12 +157,6 @@ h1 {
   gap: 11px;
   margin-right: auto;
   font-weight: 750;
-}
-.brand {
-  gap: 10px;
-}
-.heading {
-  display: none;
 }
 h1 img {
   width: 40px;
@@ -238,7 +234,6 @@ nav .active {
 .mobile {
   display: none;
 }
-.section-title,
 .stock h2,
 .heading {
   font-size: 2.125rem;
@@ -340,7 +335,7 @@ tt-amount input {
   color: var(--main);
   border-radius: 7px;
   background: var(--sheet);
-  scroll-margin-block: 90px 155px;
+  scroll-margin-block: 12px 155px;
   user-select: text;
   -webkit-user-select: text;
 }
@@ -425,33 +420,8 @@ footer strong {
 }
 tt-summary {
   position: sticky;
-  top: 16px;
+  top: calc(var(--header-offset) + 12px);
   min-width: 0;
-}
-.summary {
-  padding-top: 0;
-}
-.hero {
-  position: relative;
-  isolation: isolate;
-  padding: 24px 26px;
-  color: white;
-  background: linear-gradient(108deg, #07575e, #007e82);
-  border-radius: 30px 30px 0 0;
-  margin: 0 calc(-1 * var(--gutter)) 16px;
-  overflow: hidden;
-  font-size: 0.9rem;
-}
-.hero > svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  stroke: #83fff9;
-  stroke-width: 0.75;
-  opacity: 0.26;
-  fill: none;
 }
 h2 {
   font-size: 1.2rem;
@@ -459,19 +429,6 @@ h2 {
   gap: 10px;
   font-weight: 620;
 }
-.actual {
-  font-weight: 670;
-  letter-spacing: -0.045em;
-  font-size: clamp(1.9rem, 2.65vw, 2.3rem);
-  margin: 26px 0 4px;
-  overflow-wrap: anywhere;
-}
-.actual small {
-  font-size: 0.57em;
-  letter-spacing: -0.02em;
-  font-weight: 510;
-}
-
 dl {
   padding: 12px;
 }
@@ -631,6 +588,9 @@ dialog button,
   }
 }
 @media (max-width: 880px) {
+  :root {
+    --header-height: 60px;
+  }
   .wrap {
     width: 100%;
   }
@@ -638,23 +598,12 @@ dialog button,
     display: flex;
   }
   .top {
-    height: 60px;
     gap: 6px;
     padding-inline: var(--gutter);
   }
-  .top {
-    height: auto;
-    min-height: 77px;
-    padding-block: 14px 19px;
-  }
-  .section-title,
   .offline,
   footer {
     display: none;
-  }
-  .heading {
-    display: block;
-    margin: 0;
   }
   h1 {
     font-size: 1.25rem;
@@ -698,11 +647,8 @@ dialog button,
     padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom));
   }
   .count {
-    padding-top: 0;
-    min-height: calc(
-      100dvh - 77px - var(--bar) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
-    );
-    border-radius: 0;
+    min-height: calc(100dvh - var(--header-offset) - var(--bar) - env(safe-area-inset-bottom));
+    border-radius: 30px 30px 0 0;
   }
   .count nav {
     position: fixed;

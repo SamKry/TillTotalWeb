@@ -2,6 +2,8 @@
 
 Count a till in CHF, EUR or USD, add other payments and compare the result with an expected total. The same German-language Angular app runs as an installable PWA and in local Capacitor builds on iOS and Android.
 
+See the [deployment guide](DEPLOYMENT.md) for the current local setup, Xcode preview, browser checks, GitHub Pages, PWA installation, self-hosting and store releases.
+
 ## Run locally
 
 Use Node 22.14 or newer in the 22.x series. The lockfile and project npm settings are checked in.
@@ -33,7 +35,7 @@ One Preferences record holds the latest valid inputs on this installation. A fai
 
 ## Hosting
 
-For GitHub Pages select **Settings → Pages → GitHub Actions** in the repository. The [web workflow](.github/workflows/web.yml) tests both deployment paths. To publish, run **Test and release PWA** on main with **Publish the tested build to GitHub Pages** checked. Pushes alone do not publish. The intended path is `/TillTotalWeb/`.
+Resolve the [Playwright runner issue](DEPLOYMENT.md#github-pages) before publishing. For GitHub Pages select **Settings → Pages → GitHub Actions** in the repository. The [web workflow](.github/workflows/web.yml) tests both deployment paths. To publish, run **Test and release PWA** on main with **Publish the tested build to GitHub Pages** checked. Pushes alone do not publish. The intended path is `/TillTotalWeb/`.
 
 ```sh
 npm run build:pwa -- --base-href /TillTotalWeb/
@@ -67,7 +69,7 @@ npx cap open android
 
 Run sync after changing web code. It builds `dist/native/browser` without a service worker and copies it into the two native projects. The [native workflow](.github/workflows/native.yml) checks a debug APK and an unsigned simulator build. Signing and store submission are separate release steps.
 
-**Existing iOS users** start with an empty CHF count after the first update from SwiftUI. Finish any open count before updating. The new app leaves the old Core Data store untouched.
+Before an iOS update, [verify the bundle ID](DEPLOYMENT.md#ios-release-build) against App Store Connect. **Existing iOS users** start with an empty CHF count after the first update from SwiftUI. Finish any open count before updating. The new app leaves the old Core Data store untouched.
 
 ## Development references
 

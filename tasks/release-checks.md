@@ -16,7 +16,7 @@ Build environment was macOS 14.8.7 on Apple silicon with Node 22.14.0. A clean `
 | Android package | Blocked. Gradle reported no Android SDK. Use SDK 36 and JDK 21 or run the native workflow. |
 | iOS preview | The separate CocoaPods workspace compiled for an iOS simulator and an unsigned generic iPhone on Xcode 15.3. The German CHF screen opened in an iPhone 15 Pro simulator running iOS 17.4. Physical-device signing and testing remain pending. |
 | iOS release project | Blocked on this Mac. The local Xcode 15.3 simulator build failed compiling Capacitor plugins. [Capacitor 8 requires Xcode 26 or newer](https://capacitorjs.com/docs/v8/getting-started/environment-setup). |
-| Deployment | Pending. GitHub Pages and the hosted workflows have not been run. |
+| Deployment | On 15 December 2026, Pages was disabled. The [web workflow run](https://github.com/SamKry/TillTotalWeb/actions/runs/49280396090) passed seven unit tests, then failed installing Chromium on Ubuntu 26.04. See the [deployment guide](../DEPLOYMENT.md#github-pages). The native workflow remains unverified. |
 
 ## Device checks before release
 

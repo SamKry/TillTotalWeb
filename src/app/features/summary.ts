@@ -3,14 +3,13 @@ import { TillStore } from '../state/till-store';
 import { de } from '../i18n/de';
 import { Amount } from './amount';
 import { Reset } from './reset';
-import { Icon } from './icon';
 import { format } from '../domain/money';
 @Component({
   selector: 'tt-summary',
-  imports: [Amount, Reset, Icon],
+  imports: [Amount, Reset],
   template: `
     @let s = store(); @let d = s.draft(); @let v = s.totals(); @let digits = s.currency().minorDigits;
-    <section class="summary panel">
+    <section class="panel" [attr.aria-label]="t.summary">
       <dl>
         <div class="columns">
           <dt></dt>
